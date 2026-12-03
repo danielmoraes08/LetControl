@@ -2729,3 +2729,32 @@ footer {
     display: none;
   }
 }
+
+/* ── ACESSIBILIDADE: FOCO DE TECLADO SEMPRE VISÍVEL ──
+ * Mesma rede de segurança do dashboard.css — garante que navegar só
+ * com teclado sempre mostre onde o foco está, mesmo se algum
+ * componente zerar o outline no :focus. */
+:focus-visible {
+  outline: 2.5px solid var(--blue, #1AACF0) !important;
+  outline-offset: 2px !important;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 1rem;
+  z-index: 10000;
+  background: var(--blue);
+  color: #fff;
+  padding: .7rem 1.2rem;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: .85rem;
+  text-decoration: none;
+  transition: top .2s ease;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+}

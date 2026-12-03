@@ -92,6 +92,49 @@
   --shadow-blue: 0 4px 20px rgba(26, 172, 240, .2);
 }
 
+/* ── MODO DALTÔNICO ── */
+/* Troca as 4 cores de status pela paleta Okabe-Ito (Color Universal
+ * Design) — criada e validada especificamente pra ficar distinguível
+ * sob os tipos mais comuns de daltonismo (protanopia, deuteranopia,
+ * tritanopia). Funciona em cima de qualquer tema (claro ou escuro),
+ * porque só sobrescreve as 4 variáveis de cor — todo o resto do site
+ * (eco score, válvula, alertas, metas) já lê a partir delas.
+ */
+[data-colorblind="true"] {
+  --green: #009E73;
+  /* verde-azulado (estado bom/ok) */
+  --yellow: #F0E442;
+  /* amarelo (atenção leve) */
+  --orange: #E69F00;
+  /* laranja (alerta) */
+  --red: #D55E00;
+  /* vermelhão (crítico) */
+}
+
+/* O fundo/borda do pill "Online"/"Offline" usa rgba fixo (não a
+ * variável) — ajusta também pra não ficar com o texto numa cor e o
+ * fundo tingido na cor antiga. */
+[data-colorblind="true"] .device-status.online {
+  background: rgba(0, 158, 115, .1);
+  border-color: rgba(0, 158, 115, .25);
+}
+
+[data-colorblind="true"] .device-status.offline {
+  background: rgba(213, 94, 0, .1);
+  border-color: rgba(213, 94, 0, .25);
+}
+
+#colorblind-toggle-btn.active {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: rgba(26, 172, 240, .1);
+}
+
+[data-theme="dark"] #colorblind-toggle-btn.active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
 *,
 *::before,
 *::after {
@@ -3962,4 +4005,42 @@ input:checked+.toggle-slider {
 .history-table tbody tr:last-child td {
   color: var(--text) !important;
   font-weight: 500;
+}
+
+/* ── ACESSIBILIDADE: FOCO DE TECLADO SEMPRE VISÍVEL ──────────────────
+ * Vários componentes (inputs, botões) zeravam o outline no :focus sem
+ * colocar nada no lugar — ok pra quem usa mouse, mas deixa quem navega
+ * só com teclado (ex.: deficiência motora) sem nenhuma pista de onde
+ * está. :focus-visible só acende no teclado, nunca num clique de mouse.
+ * !important é proposital: é a rede de segurança que garante que
+ * nenhum componente consiga apagar esse indicador sem querer.
+ */
+:focus-visible {
+  outline: 2.5px solid var(--blue, #1AACF0) !important;
+  outline-offset: 2px !important;
+  border-radius: 4px;
+}
+
+[data-theme="dark"] :focus-visible {
+  outline-color: var(--cyan, #00E5FF) !important;
+}
+
+/* Link "Pular para o conteúdo" — some visualmente até receber foco. */
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 1rem;
+  z-index: 10000;
+  background: var(--blue);
+  color: #fff;
+  padding: .7rem 1.2rem;
+  border-radius: var(--r-sm);
+  font-weight: 700;
+  font-size: .85rem;
+  text-decoration: none;
+  transition: top .2s ease;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
 }
