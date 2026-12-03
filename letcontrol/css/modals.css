@@ -337,3 +337,10 @@
     max-height: calc(100vh - 24px);
   }
 }
+
+/* ── ACESSIBILIDADE: FOCO DE TECLADO SEMPRE VISÍVEL ── */
+:focus-visible {
+  outline: 2.5px solid var(--blue, #1AACF0) !important;
+  outline-offset: 2px !important;
+  border-radius: 4px;
+}

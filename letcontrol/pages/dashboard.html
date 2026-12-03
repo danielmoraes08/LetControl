@@ -26,6 +26,8 @@
 
 <body>
 
+  <a href="#main-content" class="skip-link">Pular para o conteúdo</a>
+
   <!-- Loading -->
   <div id="auth-loading">
     <div class="loading-inner">
@@ -42,7 +44,7 @@
       <div class="dash-nav-inner">
         <!-- Mobile hamburger -->
         <button class="hamburger-btn" id="hamburger-btn" aria-label="Abrir menu" onclick="toggleSidebar()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />
             <line x1="3" y1="18" x2="21" y2="18" />
@@ -72,22 +74,35 @@
 
           <!-- Atualizar: limpa cache/SW e recarrega, pra garantir dados e
                versão do app sempre em dia (útil em apresentações ao vivo). -->
-          <button class="theme-toggle" id="refresh-data-btn" title="Atualizar dados" onclick="forceRefreshApp()">
+          <button class="theme-toggle" id="refresh-data-btn" title="Atualizar dados" aria-label="Atualizar dados"
+            onclick="forceRefreshApp()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 10-2.64 6.36" />
               <polyline points="21 4 21 12 13 12" />
             </svg>
           </button>
 
+          <!-- Modo daltônico: troca a paleta de status (verde/amarelo/
+               laranja/vermelho) por cores distinguíveis sob os tipos mais
+               comuns de daltonismo. -->
+          <button class="theme-toggle" id="colorblind-toggle-btn" title="Modo daltônico"
+            aria-label="Ativar modo daltônico" aria-pressed="false" onclick="toggleColorblindMode()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 9 9c0-.5-.04-1-.12-1.46A3.5 3.5 0 0 1 17.5 14 3.5 3.5 0 0 1 14 10.5 3.5 3.5 0 0 1 14.46 9H14a2 2 0 1 1 0-4 2 2 0 0 1 1.54.72A9 9 0 0 0 12 3z" />
+              <circle cx="7.5" cy="10.5" r="1.3" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+
           <!-- Theme toggle -->
-          <button class="theme-toggle" id="theme-toggle-btn" title="Alternar tema">
+          <button class="theme-toggle" id="theme-toggle-btn" title="Alternar tema" aria-label="Alternar tema">
             <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
             <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
               <line x1="12" y1="21" x2="12" y2="23" />
@@ -177,7 +192,7 @@
             <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
           </svg>
           Alertas
-          <span class="sl-badge" id="sidebar-unread-badge" style="display:none">0</span>
+          <span class="sl-badge" id="sidebar-unread-badge" style="display:none" aria-live="polite">0</span>
         </button>
       </div>
 
@@ -213,7 +228,7 @@
     </aside>
 
     <!-- ── CONTEÚDO ── -->
-    <div class="dash-content">
+    <div class="dash-content" id="main-content" tabindex="-1">
 
       <!-- ═══ PAINEL ═══ -->
       <div class="page active" id="page-painel">
@@ -308,7 +323,7 @@
               </svg>
             </div>
             <div class="mc-label">Vazão atual</div>
-            <div class="mc-value" id="flow-val">--</div>
+            <div class="mc-value" id="flow-val" aria-live="polite" role="status">--</div>
             <div class="mc-unit">litros / minuto</div>
             <div class="mc-change" id="flow-change"></div>
           </div>
@@ -320,7 +335,7 @@
               </svg>
             </div>
             <div class="mc-label">Volume hoje</div>
-            <div class="mc-value" id="volume-val">--</div>
+            <div class="mc-value" id="volume-val" aria-live="polite" role="status">--</div>
             <div class="mc-unit">litros acumulados</div>
             <div class="mc-change" id="volume-change"></div>
           </div>
@@ -333,7 +348,7 @@
               </svg>
             </div>
             <div class="mc-label">Válvula</div>
-            <div class="mc-value" id="valve-val">--</div>
+            <div class="mc-value" id="valve-val" aria-live="polite" role="status">--</div>
             <div class="mc-unit">estado atual</div>
             <div class="mc-change" id="valve-status"></div>
           </div>
@@ -726,16 +741,16 @@
           </div>
           <div class="modal-body">
             <div class="form-field">
-              <label>Nome da meta</label>
+              <label for="cg-name">Nome da meta</label>
               <input type="text" id="cg-name" placeholder="Ex: Reduzir consumo no jardim" maxlength="40" />
             </div>
             <div class="form-row">
               <div class="form-field">
-                <label>Valor alvo (litros)</label>
+                <label for="cg-target">Valor alvo (litros)</label>
                 <input type="number" id="cg-target" placeholder="500" min="1" max="999999" />
               </div>
               <div class="form-field">
-                <label>Período</label>
+                <label for="cg-period">Período</label>
                 <select id="cg-period" onchange="onCustomGoalPeriodChange()">
                   <option value="diaria">Diária</option>
                   <option value="semanal">Semanal</option>
@@ -744,7 +759,7 @@
               </div>
             </div>
             <div class="form-field" id="cg-date-field">
-              <label>Data alvo (opcional)</label>
+              <label for="cg-date">Data alvo (opcional)</label>
               <input type="date" id="cg-date" />
             </div>
             <p id="cg-error" style="font-size:.78rem;color:var(--red);display:none"></p>
@@ -773,11 +788,11 @@
             </div>
             <div class="form-row" id="eg-leak-fields" style="display:none">
               <div class="form-field">
-                <label>Limite de fluxo contínuo (min)</label>
+                <label for="eg-leak-min">Limite de fluxo contínuo (min)</label>
                 <input type="number" id="eg-leak-min" min="1" max="999" />
               </div>
               <div class="form-field">
-                <label>Vazão mínima (L/min)</label>
+                <label for="eg-leak-lpm">Vazão mínima (L/min)</label>
                 <input type="number" step="0.1" id="eg-leak-lpm" min="0.1" max="99" />
               </div>
             </div>
@@ -802,7 +817,7 @@
           </div>
           <div class="modal-body">
             <div class="form-field">
-              <label>Nome do dispositivo</label>
+              <label for="rename-device-input">Nome do dispositivo</label>
               <input type="text" id="rename-device-input" placeholder="Ex: Caixa d'água" maxlength="40" />
             </div>
             <p id="rename-device-error" style="font-size:.78rem;color:var(--red);display:none"></p>
@@ -917,11 +932,11 @@
         <!-- Painel de datas do período personalizado -->
         <div id="report-custom-range" style="display:none;align-items:flex-end;gap:.8rem;flex-wrap:wrap;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.2rem;margin-bottom:1.2rem">
           <div class="form-field" style="min-width:150px">
-            <label>De</label>
+            <label for="report-custom-start">De</label>
             <input type="date" id="report-custom-start" onchange="applyCustomReportRange()" />
           </div>
           <div class="form-field" style="min-width:150px">
-            <label>Até</label>
+            <label for="report-custom-end">Até</label>
             <input type="date" id="report-custom-end" onchange="applyCustomReportRange()" />
           </div>
           <p id="report-custom-error" style="font-size:.78rem;color:var(--red);display:none;margin:0 0 .6rem"></p>
@@ -1176,7 +1191,7 @@
               </div>
               <div class="form-row">
                 <div class="form-field">
-                  <label>Local de instalação</label>
+                  <label for="add-dev-location">Local de instalação</label>
                   <select id="add-dev-location" onchange="onDeviceLocationChange()">
                     <option value="caixa_dagua">Caixa d'água</option>
                     <option value="entrada_principal">Entrada principal</option>
@@ -1189,7 +1204,7 @@
                     placeholder="175" min="10" max="99999" value="175" /></div>
               </div>
               <div class="form-field" id="add-dev-location-other-field" style="display:none">
-                <label>Qual local?</label>
+                <label for="add-dev-location-other">Qual local?</label>
                 <input type="text" id="add-dev-location-other" placeholder="Ex: Varanda, cozinha, área de serviço..."
                   maxlength="40" />
               </div>
@@ -1362,13 +1377,21 @@
               </svg>
               Aparência
             </div>
-            <div class="sc-row" style="border-bottom:none">
+            <div class="sc-row">
               <div>
                 <div class="sc-row-label">Tema escuro</div>
                 <div class="sc-row-sub">Interface em modo noturno</div>
               </div>
               <label class="toggle-switch"><input type="checkbox" id="cfg-dark-mode"
                   onchange="applyThemeFromToggle(this)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="sc-row" style="border-bottom:none">
+              <div>
+                <div class="sc-row-label">Modo daltônico</div>
+                <div class="sc-row-sub">Cores de status em paleta acessível (verde, amarelo, laranja e vermelho distinguíveis)</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-colorblind-mode"
+                  onchange="toggleColorblindMode()"><span class="toggle-slider"></span></label>
             </div>
           </div>
 
