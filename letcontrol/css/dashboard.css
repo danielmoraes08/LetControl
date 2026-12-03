@@ -25,6 +25,13 @@
   --yellow: #f59e0b;
   --orange: #f97316;
   --red: #ef4444;
+  /* Equivalentes em "r, g, b" — usados em rgba(var(--x-rgb), alpha) pra
+     fundos/bordas/sombras tingidas acompanharem a cor no modo daltônico
+     (rgba() não aceita uma cor hex via var() direto como único argumento). */
+  --green-rgb: 16, 185, 129;
+  --yellow-rgb: 245, 158, 11;
+  --orange-rgb: 249, 115, 22;
+  --red-rgb: 239, 68, 68;
 
   --bg: #eef6ff;
   --white: #ffffff;
@@ -109,19 +116,13 @@
   /* laranja (alerta) */
   --red: #D55E00;
   /* vermelhão (crítico) */
-}
-
-/* O fundo/borda do pill "Online"/"Offline" usa rgba fixo (não a
- * variável) — ajusta também pra não ficar com o texto numa cor e o
- * fundo tingido na cor antiga. */
-[data-colorblind="true"] .device-status.online {
-  background: rgba(0, 158, 115, .1);
-  border-color: rgba(0, 158, 115, .25);
-}
-
-[data-colorblind="true"] .device-status.offline {
-  background: rgba(213, 94, 0, .1);
-  border-color: rgba(213, 94, 0, .25);
+  /* Equivalentes em r,g,b das cores acima — todo fundo/borda/sombra
+     tingida (rgba(var(--x-rgb), alpha)) passa a acompanhar a cor nova
+     automaticamente, não só o texto/ícone que lia var(--x) direto. */
+  --green-rgb: 0, 158, 115;
+  --yellow-rgb: 240, 228, 66;
+  --orange-rgb: 230, 159, 0;
+  --red-rgb: 213, 94, 0;
 }
 
 #colorblind-toggle-btn.active {
@@ -517,8 +518,8 @@ body::before {
   font-weight: 700;
   letter-spacing: .03em;
   color: var(--green);
-  background: rgba(16, 185, 129, .08);
-  border: 1px solid rgba(16, 185, 129, .22);
+  background: rgba(var(--green-rgb), .08);
+  border: 1px solid rgba(var(--green-rgb), .22);
   border-radius: var(--r-full);
   padding: .3rem .9rem;
 }
@@ -588,7 +589,7 @@ body::before {
 .btn-logout:hover {
   border-color: var(--red);
   color: var(--red);
-  background: rgba(239, 68, 68, .05);
+  background: rgba(var(--red-rgb), .05);
 }
 
 /* ── LAYOUT ── */
@@ -729,7 +730,7 @@ body::before {
   padding: .1rem .45rem;
   min-width: 18px;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, .45);
+  box-shadow: 0 2px 8px rgba(var(--red-rgb), .45);
 }
 
 /* ── SIDEBAR ADD BUTTON ── */
@@ -972,14 +973,14 @@ body::before {
 }
 
 .device-status.online {
-  background: rgba(16, 185, 129, .09);
-  border: 1px solid rgba(16, 185, 129, .22);
+  background: rgba(var(--green-rgb), .09);
+  border: 1px solid rgba(var(--green-rgb), .22);
   color: var(--green);
 }
 
 .device-status.offline {
-  background: rgba(239, 68, 68, .08);
-  border: 1px solid rgba(239, 68, 68, .2);
+  background: rgba(var(--red-rgb), .08);
+  border: 1px solid rgba(var(--red-rgb), .2);
   color: var(--red);
 }
 
@@ -1141,9 +1142,9 @@ body::before {
 }
 
 .metric-card.green .mc-icon {
-  background: rgba(16, 185, 129, .11);
+  background: rgba(var(--green-rgb), .11);
   color: var(--green);
-  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, .18);
+  box-shadow: inset 0 0 0 1px rgba(var(--green-rgb), .18);
 }
 
 .metric-card.cyan .mc-icon {
@@ -1295,7 +1296,7 @@ body::before {
 
 .goal-bar-fill.over {
   background: linear-gradient(90deg, var(--yellow), var(--red));
-  box-shadow: 0 0 14px rgba(239, 68, 68, .35);
+  box-shadow: 0 0 14px rgba(var(--red-rgb), .35);
 }
 
 .goal-footer {
@@ -1519,22 +1520,22 @@ body::before {
   font-weight: 500;
 }
 .reservoir-card.warn .reservoir-badge {
-  background: rgba(245, 158, 11, .12);
+  background: rgba(var(--yellow-rgb), .12);
   color: var(--yellow, #f59e0b);
-  border-color: rgba(245, 158, 11, .25);
+  border-color: rgba(var(--yellow-rgb), .25);
 }
 .reservoir-card.warn #reservoir-water rect,
 .reservoir-card.warn #reservoir-wave-1 {
-  fill: #f59e0b !important;
+  fill: var(--yellow) !important;
 }
 .reservoir-card.over .reservoir-badge {
-  background: rgba(239, 68, 68, .12);
+  background: rgba(var(--red-rgb), .12);
   color: var(--red, #ef4444);
-  border-color: rgba(239, 68, 68, .25);
+  border-color: rgba(var(--red-rgb), .25);
 }
 .reservoir-card.over #reservoir-water rect,
 .reservoir-card.over #reservoir-wave-1 {
-  fill: #ef4444 !important;
+  fill: var(--red) !important;
 }
 
 /* ── QUICK ACTIONS ── */
@@ -2091,10 +2092,10 @@ body::before {
 }
 
 .gdc-icon.green {
-  background: rgba(16, 185, 129, .1);
+  background: rgba(var(--green-rgb), .1);
   color: var(--green);
-  border: 1px solid rgba(16, 185, 129, .18);
-  box-shadow: 0 2px 10px rgba(16, 185, 129, .14);
+  border: 1px solid rgba(var(--green-rgb), .18);
+  box-shadow: 0 2px 10px rgba(var(--green-rgb), .14);
 }
 
 .gdc-icon.cyan {
@@ -2105,10 +2106,10 @@ body::before {
 }
 
 .gdc-icon.yellow {
-  background: rgba(245, 158, 11, .1);
+  background: rgba(var(--yellow-rgb), .1);
   color: var(--yellow);
-  border: 1px solid rgba(245, 158, 11, .18);
-  box-shadow: 0 2px 10px rgba(245, 158, 11, .1);
+  border: 1px solid rgba(var(--yellow-rgb), .18);
+  box-shadow: 0 2px 10px rgba(var(--yellow-rgb), .1);
 }
 
 .gdc-name {
@@ -2159,12 +2160,12 @@ body::before {
 
 .gdc-bar-fill.warn {
   background: linear-gradient(90deg, var(--yellow), #fde68a);
-  box-shadow: 0 0 10px rgba(245, 158, 11, .22);
+  box-shadow: 0 0 10px rgba(var(--yellow-rgb), .22);
 }
 
 .gdc-bar-fill.over {
   background: linear-gradient(90deg, var(--yellow), var(--red));
-  box-shadow: 0 0 10px rgba(239, 68, 68, .22);
+  box-shadow: 0 0 10px rgba(var(--red-rgb), .22);
 }
 
 .gdc-nums {
@@ -2285,7 +2286,7 @@ body::before {
 .gdc-delete-btn:hover {
   border-color: var(--red);
   color: var(--red);
-  background: rgba(239, 68, 68, .08);
+  background: rgba(var(--red-rgb), .08);
 }
 
 .gdc-custom-badge {
@@ -2593,7 +2594,7 @@ body::before {
 .btn-save-ghost:hover {
   border-color: var(--red);
   color: var(--red);
-  background: rgba(239, 68, 68, .05);
+  background: rgba(var(--red-rgb), .05);
 }
 
 /* ── NO DEVICE ── */
@@ -2915,8 +2916,8 @@ body::before {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, .1);
-  border: 2px solid rgba(16, 185, 129, .3);
+  background: rgba(var(--green-rgb), .1);
+  border: 2px solid rgba(var(--green-rgb), .3);
   display: grid;
   place-items: center;
   color: var(--green);
@@ -3149,11 +3150,11 @@ body::before {
 }
 
 .tip-icon.save {
-  background: rgba(16, 185, 129, .12);
+  background: rgba(var(--green-rgb), .12);
 }
 
 .tip-icon.warn {
-  background: rgba(245, 158, 11, .12);
+  background: rgba(var(--yellow-rgb), .12);
 }
 
 .tip-icon.info {
@@ -3238,21 +3239,21 @@ body::before {
 }
 
 .badge-s.ok {
-  background: rgba(16, 185, 129, .1);
+  background: rgba(var(--green-rgb), .1);
   color: var(--green);
-  border: 1px solid rgba(16, 185, 129, .22);
+  border: 1px solid rgba(var(--green-rgb), .22);
 }
 
 .badge-s.warn {
-  background: rgba(245, 158, 11, .1);
+  background: rgba(var(--yellow-rgb), .1);
   color: var(--yellow);
-  border: 1px solid rgba(245, 158, 11, .22);
+  border: 1px solid rgba(var(--yellow-rgb), .22);
 }
 
 .badge-s.over {
-  background: rgba(239, 68, 68, .1);
+  background: rgba(var(--red-rgb), .1);
   color: var(--red);
-  border: 1px solid rgba(239, 68, 68, .22);
+  border: 1px solid rgba(var(--red-rgb), .22);
 }
 
 /* ── TOAST ── */
@@ -3515,7 +3516,7 @@ button[onclick="markAllRead()"]:hover {
 }
 
 .metric-card.green:hover {
-  border-color: rgba(16, 185, 129, .32);
+  border-color: rgba(var(--green-rgb), .32);
 }
 
 .metric-card.cyan:hover {
