@@ -1,7 +1,6 @@
 {
   "rewrites": [
     { "source": "/", "destination": "/letcontrol/index.html" },
-    { "source": "/index.html", "destination": "/letcontrol/index.html" },
     { "source": "/pages/:path*", "destination": "/letcontrol/pages/:path*" },
     { "source": "/css/:path*", "destination": "/letcontrol/css/:path*" },
     { "source": "/js/:path*", "destination": "/letcontrol/js/:path*" },

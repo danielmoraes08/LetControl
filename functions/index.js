@@ -310,10 +310,10 @@ async function loadWeekFromDb(uid) {
 }
 
 // ─────────────────────────────────────────────────────────────────
-// 4. ANÁLISE PERSONALIZADA COM IA
+// 4. ANÁLISE PERSONALIZADA COM CLAUDE
 // ─────────────────────────────────────────────────────────────────
 // Recebe os dados de consumo do usuário e devolve dicas geradas
-// por IA — substitui as dicas hardcoded do client.
+// pelo Claude — substitui as dicas hardcoded do client.
 // Cache: resposta fica em ai_tips/{uid} por até 6h pra evitar custo.
 exports.analyzeConsumption = onCall(
   { secrets: [ANTHROPIC_API_KEY], cors: true, timeoutSeconds: 30 },
