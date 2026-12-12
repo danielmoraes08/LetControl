@@ -312,10 +312,7 @@ function startListeners(uid, deviceId) {
     }
     if (!entry) return;
 
-    // Guarda o valor cru — quem decide se ele ainda é exibível (ou se já
-    // está velho demais e deve voltar pra 0) é applyConnectivityFromLastSeen,
-    // com base no last_seen. Sem isso, um sensor que parou de reportar
-    // ficava mostrando a última vazão pra sempre (ex.: travado em "0,7").
+    animateValue('flow-val', entry.flow_rate, 1);
     _lastFlowRate = entry.flow_rate;
     // last_seen vem como "YYYY-MM-DD HH:mm:ss" — troca o espaço por "T"
     // pra todo navegador conseguir fazer o parse de forma confiável.
@@ -656,13 +653,7 @@ function renderAlerts() {
   setText('unread-count-alertas', unread + (unread === 1 ? ' não lido' : ' não lidos'));
   setText('alertas-subtitle', `${alertsData.length} alerta${alertsData.length !== 1 ? 's' : ''} — ${unread} não lido${unread !== 1 ? 's' : ''}`);
   const badge = document.getElementById('sidebar-unread-badge');
-  if (badge) {
-    badge.style.display = unread > 0 ? 'inline' : 'none';
-    badge.textContent = unread;
-    // aria-label por extenso — leitor de tela não deveria só anunciar "3"
-    // fora de contexto quando o valor muda (o nó já é aria-live).
-    badge.setAttribute('aria-label', unread + (unread === 1 ? ' alerta não lido' : ' alertas não lidos'));
-  }
+  if (badge) { badge.style.display = unread > 0 ? 'inline' : 'none'; badge.textContent = unread; }
   const preview = alertsData.slice(0, 5).map(alertHtml).join('') || '<div class="empty-state">Nenhum alerta</div>';
   const full = alertsData.map(alertHtml).join('') || '<div class="empty-state">Nenhum alerta registrado</div>';
   const pEl = document.getElementById('alerts-list-painel');
@@ -981,11 +972,6 @@ function applyConnectivityFromLastSeen() {
   if (_lastSeenMs == null) return;
   const online = (Date.now() - _lastSeenMs) <= LAST_SEEN_OFFLINE_MS;
   applyOnlineStatus(online);
-
-  // Vazão atual: só é confiável enquanto o sensor está reportando há menos
-  // de 1min. Offline, mostrar o último flow_rate recebido (às vezes de dias
-  // atrás) como se fosse "agora" é enganoso — então volta pra 0.
-  animateValue('flow-val', online ? _lastFlowRate : 0, 1);
 
   const valveEl = document.getElementById('valve-status');
   if (!online) {
@@ -1914,21 +1900,16 @@ function showToast(msg, type = 'success') {
   const t = document.createElement('div');
   t.id = 'toast-msg'; t.textContent = msg;
   const isErr = type === 'error';
-  // Lê das variáveis CSS (não hex fixo) pra respeitar o modo daltônico.
-  const rootStyle = getComputedStyle(document.documentElement);
-  const bg = (rootStyle.getPropertyValue(isErr ? '--red' : '--green') || (isErr ? '#ef4444' : '#10b981')).trim();
   Object.assign(t.style, {
     position: 'fixed', bottom: '1.75rem', right: '1.75rem', zIndex: '9999',
-    background: bg,
+    background: isErr ? '#ef4444' : '#10b981',
     color: '#fff', padding: '.8rem 1.3rem',
     borderRadius: '12px', fontSize: '.85rem', fontWeight: '600',
-    boxShadow: '0 4px 20px ' + bg + '59',
+    boxShadow: isErr ? '0 4px 20px rgba(239,68,68,.35)' : '0 4px 20px rgba(16,185,129,.35)',
     animation: 'fadeUp .3s cubic-bezier(.16,1,.3,1)',
     display: 'flex', alignItems: 'center', gap: '.5rem',
     letterSpacing: '-.01em', maxWidth: '300px'
   });
-  t.setAttribute('role', 'status');
-  t.setAttribute('aria-live', 'polite');
   document.body.appendChild(t);
   setTimeout(() => {
     t.style.animation = 'fadeUp .3s cubic-bezier(.16,1,.3,1) reverse';
@@ -2071,33 +2052,27 @@ function applyTheme(theme) {
   }
   if (chk) chk.checked = theme === 'dark';
   localStorage.setItem('lc_theme', theme);
-  _rebuildChartsForPaletteChange();
-}
 
-function applyThemeFromToggle(el) {
-  applyTheme(el.checked ? 'dark' : 'light');
-}
-
-// Chart.js desenha em canvas com cores fixas em JS (não lê variável CSS),
-// então qualquer mudança de paleta — tema claro/escuro OU modo daltônico —
-// precisa reconstruir os gráficos pra pegar as cores novas. Compartilhado
-// entre applyTheme() e toggleColorblindMode().
-function _rebuildChartsForPaletteChange() {
+  // Rebuild all charts with new theme colors (only if Chart.js is loaded)
   if (typeof Chart === 'undefined') return;
   ['hourly', 'cons', 'hist', 'sparkline-canvas', 'sparkline-consumo'].forEach(_destroyChart);
 
+  // Always rebuild hourly bars (painel)
   renderHourlyBars();
 
+  // Rebuild sparklines if data exists
   if (flowHistory.length) {
     drawSparkline(flowHistory, 'sparkline-canvas');
     drawSparkline(flowHistory, 'sparkline-consumo');
   }
 
+  // Rebuild consumption chart if currently visible
   const consPage = document.getElementById('page-consumo');
   if (consPage && consPage.classList.contains('active')) {
     _loadAndRenderConsumo(_currentPeriod);
   }
 
+  // Rebuild history chart if currently visible and data exists
   const histPage = document.getElementById('page-historico');
   if (histPage && histPage.classList.contains('active') && historyDays.length) {
     const hasAnyData = historyDays.some(d => d.vol > 0);
@@ -2105,39 +2080,8 @@ function _rebuildChartsForPaletteChange() {
   }
 }
 
-// ── MODO DALTÔNICO ───────────────────────────────────────────────────
-// Troca a paleta de status (verde/amarelo/laranja/vermelho) pela paleta
-// Okabe-Ito, desenhada pra ficar distinguível sob os tipos mais comuns
-// de daltonismo. A troca em si é só CSS (ver [data-colorblind="true"]
-// em dashboard.css); aqui só persiste a preferência e atualiza o botão.
-(function initColorblindMode() {
-  const saved = localStorage.getItem('lc_colorblind') === 'true';
-  if (saved) document.documentElement.setAttribute('data-colorblind', 'true');
-  window.addEventListener('DOMContentLoaded', () => {
-    const btn = document.getElementById('colorblind-toggle-btn');
-    if (btn) { btn.classList.toggle('active', saved); btn.setAttribute('aria-pressed', String(saved)); }
-    const chk = document.getElementById('cfg-colorblind-mode');
-    if (chk) chk.checked = saved;
-  });
-})();
-
-function toggleColorblindMode() {
-  const active = document.documentElement.getAttribute('data-colorblind') === 'true';
-  const next = !active;
-  document.documentElement.setAttribute('data-colorblind', String(next));
-  localStorage.setItem('lc_colorblind', String(next));
-
-  const btn = document.getElementById('colorblind-toggle-btn');
-  if (btn) {
-    btn.classList.toggle('active', next);
-    btn.setAttribute('aria-pressed', String(next));
-    btn.setAttribute('aria-label', next ? 'Desativar modo daltônico' : 'Ativar modo daltônico');
-  }
-  const chk = document.getElementById('cfg-colorblind-mode');
-  if (chk) chk.checked = next;
-
-  _rebuildChartsForPaletteChange();
-  showToast(next ? 'Modo daltônico ativado' : 'Modo daltônico desativado');
+function applyThemeFromToggle(el) {
+  applyTheme(el.checked ? 'dark' : 'light');
 }
 
 document.getElementById('theme-toggle-btn')?.addEventListener('click', function () {
@@ -3232,95 +3176,6 @@ document.addEventListener('keydown', function (e) {
       .catch(e => console.warn('SW principal falhou:', e?.message));
     navigator.serviceWorker.register('../firebase-messaging-sw.js', { scope: '../firebase-cloud-messaging-push-scope' })
       .catch(e => console.warn('SW FCM falhou:', e?.message));
-  });
-})();
-
-// ── BOTÃO "ATUALIZAR" ────────────────────────────────────────────
-// Força o app a buscar a versão mais nova: limpa todo cache do Service
-// Worker, desregistra e recarrega a página. Com o SW em network-first
-// isso já não deveria ser necessário no dia a dia, mas serve de reforço
-// manual — útil em rede instável (ex.: apresentação numa feira).
-async function forceRefreshApp() {
-  const btn = document.getElementById('refresh-data-btn');
-  if (btn) { btn.disabled = true; btn.classList.add('spinning'); }
-  try {
-    if ('caches' in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
-    }
-    if ('serviceWorker' in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
-    }
-  } catch (e) {
-    console.warn('forceRefreshApp:', e?.message);
-  }
-  location.reload();
-}
-
-// ── ACESSIBILIDADE: FOCO EM MODAIS ──────────────────────────────────
-// O site tem dezenas de modais (.modal-overlay + classe "hidden" pra
-// abrir/fechar), todas abertas/fechadas por funções próprias em JS.
-// Em vez de editar cada uma à mão, essa função observa toda
-// .modal-overlay existente e, quando qualquer uma perde a classe
-// "hidden" (abre): marca role="dialog"/aria-modal, prende o Tab dentro
-// dela, move o foco pro primeiro campo e devolve o foco a quem abriu
-// quando ela fechar — essencial pra quem navega só com teclado ou usa
-// leitor de tela (sem isso, o foco "escapa" da modal pro fundo da
-// página). Também rotula os botões "✕" de fechar, que hoje não dizem
-// nada pra quem não enxerga o símbolo.
-(function modalAccessibility() {
-  const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input:not([type="hidden"]):not([disabled]), select, [tabindex]:not([tabindex="-1"])';
-  let lastFocused = null;
-
-  document.querySelectorAll('.modal-close').forEach(btn => {
-    if (!btn.hasAttribute('aria-label')) btn.setAttribute('aria-label', 'Fechar');
-  });
-
-  function labelModal(modal) {
-    if (!modal.hasAttribute('role')) modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    if (!modal.hasAttribute('aria-label') && !modal.hasAttribute('aria-labelledby')) {
-      const title = modal.querySelector('.modal-title, h2, h3');
-      if (title) {
-        if (!title.id) title.id = 'modal-title-' + Math.random().toString(36).slice(2, 8);
-        modal.setAttribute('aria-labelledby', title.id);
-      }
-    }
-  }
-
-  function onKeydown(e) {
-    const modal = e.currentTarget;
-    if (e.key === 'Escape') {
-      modal.querySelector('.modal-close')?.click();
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const items = Array.from(modal.querySelectorAll(FOCUSABLE)).filter(el => el.offsetParent !== null);
-    if (!items.length) return;
-    const first = items[0], last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
-
-  const observer = new MutationObserver(mutations => {
-    for (const { target: modal, attributeName } of mutations) {
-      if (attributeName !== 'class' || !modal.classList?.contains('modal-overlay')) continue;
-      const isOpen = !modal.classList.contains('hidden');
-      if (isOpen) {
-        labelModal(modal);
-        lastFocused = document.activeElement;
-        modal.querySelector(FOCUSABLE)?.focus();
-        modal.addEventListener('keydown', onKeydown);
-      } else {
-        modal.removeEventListener('keydown', onKeydown);
-        if (lastFocused?.focus) lastFocused.focus();
-      }
-    }
-  });
-
-  document.querySelectorAll('.modal-overlay').forEach(modal => {
-    observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
   });
 })();
 
