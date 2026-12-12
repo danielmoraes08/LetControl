@@ -1,0 +1,148 @@
+{
+  "users": {
+    "DV1EfjyZs5embWRGlxdRL7mOhFD3": {
+      "name": "Seu Nome",
+      "email": "seu@email.com",
+      "plan": "free",
+      "created_at": 1741478400000,
+      "updated_at": 1741478400000,
+      "notifications": {
+        "push": true,
+        "email": true
+      },
+      "settings": {
+        "timezone": "America/Sao_Paulo",
+        "units": {
+          "volume": "L",
+          "flow": "L/min",
+          "pressure": "bar",
+          "temperature": "celsius"
+        }
+      }
+    }
+  },
+
+  "devices": {
+    "DV1EfjyZs5embWRGlxdRL7mOhFD3": {
+      "name": "Caixa d'água",
+      "device_id": "ESP32-001",
+      "location": "caixa_dagua",
+      "status": "online",
+      "firmware_version": "1.0.0",
+      "battery_pct": 85,
+      "wifi_rssi": -62,
+      "added_at": 1741478400000,
+      "last_seen": 1741478400000
+    }
+  },
+
+  "readings": {
+    "DV1EfjyZs5embWRGlxdRL7mOhFD3": {
+      "last": {
+        "flow_rate_lpm": 3.5,
+        "volume_accumulated_l": 87,
+        "pressure_bar": 2.1,
+        "temperature_c": 22.4,
+        "valve_open": true,
+        "timestamp": 1741478400000
+      },
+      "history": {
+        "t_1741471200": { "flow_rate_lpm": 0.0, "volume_l": 0, "timestamp": 1741471200000 },
+        "t_1741471260": { "flow_rate_lpm": 0.0, "volume_l": 0, "timestamp": 1741471260000 },
+        "t_1741471320": { "flow_rate_lpm": 4.2, "volume_l": 0.35, "timestamp": 1741471320000 },
+        "t_1741471380": { "flow_rate_lpm": 4.8, "volume_l": 0.4, "timestamp": 1741471380000 },
+        "t_1741471440": { "flow_rate_lpm": 3.1, "volume_l": 0.26, "timestamp": 1741471440000 },
+        "t_1741471500": { "flow_rate_lpm": 0.0, "volume_l": 0, "timestamp": 1741471500000 },
+        "t_1741471560": { "flow_rate_lpm": 0.0, "volume_l": 0, "timestamp": 1741471560000 },
+        "t_1741471620": { "flow_rate_lpm": 2.7, "volume_l": 0.23, "timestamp": 1741471620000 },
+        "t_1741471680": { "flow_rate_lpm": 5.3, "volume_l": 0.44, "timestamp": 1741471680000 },
+        "t_1741471740": { "flow_rate_lpm": 4.9, "volume_l": 0.41, "timestamp": 1741471740000 },
+        "t_1741471800": { "flow_rate_lpm": 3.8, "volume_l": 0.32, "timestamp": 1741471800000 },
+        "t_1741471860": { "flow_rate_lpm": 3.5, "volume_l": 0.29, "timestamp": 1741471860000 }
+      }
+    }
+  },
+
+  "alerts": {
+    "DV1EfjyZs5embWRGlxdRL7mOhFD3": {
+      "alerta001": {
+        "type": "ABNORMAL_FLOW",
+        "message": "Fluxo acima do normal detectado: 18.4 L/min",
+        "severity": "high",
+        "read": false,
+        "created_at": 1741464000000
+      },
+      "alerta002": {
+        "type": "GOAL_EXCEEDED",
+        "message": "Você atingiu 80% da meta diária de consumo",
+        "severity": "medium",
+        "read": false,
+        "created_at": 1741471200000
+      },
+      "alerta003": {
+        "type": "LEAK_DETECTED",
+        "message": "Possível vazamento — fluxo contínuo por mais de 30 min",
+        "severity": "high",
+        "read": true,
+        "created_at": 1741374000000
+      },
+      "alerta004": {
+        "type": "LOW_PRESSURE",
+        "message": "Pressão abaixo do esperado: 0.3 bar",
+        "severity": "medium",
+        "read": true,
+        "created_at": 1741384000000
+      },
+      "alerta005": {
+        "type": "DEVICE_OFFLINE",
+        "message": "Sensor ESP32-001 sem comunicação há 15 min",
+        "severity": "high",
+        "read": true,
+        "created_at": 1741394000000
+      }
+    }
+  },
+
+  "daily": {
+    "DV1EfjyZs5embWRGlxdRL7mOhFD3": {
+      "2025-03-08": {
+        "goal": 175,
+        "total": 142.5,
+        "hours": {
+          "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0,
+          "4": 0.0, "5": 0.0, "6": 8.2, "7": 15.1,
+          "8": 12.0, "9": 0.0, "10": 0.0, "11": 6.5,
+          "12": 18.0, "13": 22.3, "14": 0.0, "15": 0.0,
+          "16": 0.0, "17": 4.2, "18": 0.0, "19": 0.0,
+          "20": 0.0, "21": 0.0, "22": 0.0, "23": 0.0
+        }
+      },
+      "2025-03-09": {
+        "goal": 175,
+        "total": 84.0,
+        "hours": {
+          "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0,
+          "4": 0.0, "5": 0.0, "6": 12.5, "7": 18.3,
+          "8": 9.1, "9": 0.0, "10": 0.0, "11": 5.2,
+          "12": 22.0, "13": 14.8, "14": 0.0, "15": 0.0,
+          "16": 0.0, "17": 3.1, "18": 0.0, "19": 0.0,
+          "20": 0.0, "21": 0.0, "22": 0.0, "23": 0.0
+        }
+      }
+    }
+  },
+
+  "goals": {
+    "DV1EfjyZs5embWRGlxdRL7mOhFD3": {
+      "daily": 175,
+      "weekly": 1225,
+      "monthly": 5250,
+      "leak_minutes": 30,
+      "leak_flow_lpm": 0.5,
+      "notif_push": true,
+      "notif_email": true,
+      "notif_leak": true,
+      "notif_goal": true
+    }
+  }
+}
