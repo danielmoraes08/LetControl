@@ -2705,12 +2705,12 @@ async function renderReportPage(period) {
   setText('eco-desc', desc);
   setText('eco-badge', badge);
 
-  // ── Dicas personalizadas: tenta Claude API, cai pra heurística ──
+  // ── Dicas personalizadas: tenta a API de IA, cai pra heurística ──
   renderAITipsOrFallback(reportDays, entriesWithData, periodTotal, avgPerUnit, entriesOk, score, meta, unitGoal);
 }
 
 /**
- * Tenta gerar dicas via Cloud Function (Claude API). Se falhar
+ * Tenta gerar dicas via Cloud Function (API de IA). Se falhar
  * (function indisponível, sem créditos, sem rede), usa a heurística
  * local em renderReportTips. Mostra estado "Carregando" durante a chamada.
  */
@@ -2753,7 +2753,7 @@ async function renderAITipsOrFallback(days, daysWithData, weekTotal, avgDaily, d
         ✨ Análise gerada por IA${data.cached ? ' • em cache' : ''}
       </div>`;
   } catch (e) {
-    console.warn('Claude tips falhou, usando heurística:', e?.message || e);
+    console.warn('Dicas por IA falharam, usando heurística:', e?.message || e);
     renderReportTips(days, daysWithData, weekTotal, avgDaily, daysOk, score, meta, unitGoal);
   }
 }
